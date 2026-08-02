@@ -9,9 +9,7 @@ from .base import TTSEngine, EngineInfo
 from .mock_engine import MockTTSEngine
 from .f5_tts import F5TTSEngine
 from .fish_speech import FishSpeechEngine
-from .cosyvoice2 import CosyVoice2Engine
 from .chat_tts import ChatTTSEngine
-from .melotts import MeloTTSEngine
 from .xtts_v2 import XTTSv2Engine
 from ..utils.logger import setup_logger
 from ..utils.exceptions import EngineNotFoundError
@@ -23,9 +21,7 @@ _ENGINE_CLASSES: dict[str, type[TTSEngine]] = {
     "mock": MockTTSEngine,
     "f5_tts": F5TTSEngine,
     "fish_speech": FishSpeechEngine,
-    "cosyvoice2": CosyVoice2Engine,
     "chat_tts": ChatTTSEngine,
-    "melotts": MeloTTSEngine,
     "xtts_v2": XTTSv2Engine,
 }
 
@@ -46,7 +42,7 @@ def get_engine(name: str) -> TTSEngine:
     """Get or create a TTS engine instance by name.
 
     Args:
-        name: Engine name ('mock', 'f5_tts', 'fish_speech', 'cosyvoice2', 'chat_tts', 'melotts', 'xtts_v2')
+        name: Engine name ('mock', 'f5_tts', 'fish_speech', 'chat_tts', 'xtts_v2')
 
     Returns:
         TTSEngine instance
@@ -70,8 +66,8 @@ def select_engine_for_language(language: str) -> str:
     Priority:
     - Urdu → Fish Speech (native support)
     - Hindi → F5-TTS / Fish Speech
-    - English → F5-TTS / CosyVoice 2 / ChatTTS
-    - Fast CPU → MeloTTS
+    - English → F5-TTS / ChatTTS
+    - Chinese → ChatTTS / F5-TTS / Fish Speech
     - Other → Fish Speech (80+ languages)
 
     Falls back to mock engine if preferred engine isn't loaded.
@@ -79,15 +75,15 @@ def select_engine_for_language(language: str) -> str:
     language_priority: dict[str, list[str]] = {
         "ur": ["fish_speech", "xtts_v2", "mock"],
         "hi": ["f5_tts", "fish_speech", "xtts_v2", "mock"],
-        "en": ["f5_tts", "cosyvoice2", "chat_tts", "fish_speech", "melotts", "xtts_v2", "mock"],
-        "es": ["f5_tts", "melotts", "fish_speech", "xtts_v2", "mock"],
-        "fr": ["f5_tts", "melotts", "fish_speech", "xtts_v2", "mock"],
-        "zh": ["cosyvoice2", "chat_tts", "f5_tts", "melotts", "fish_speech", "mock"],
-        "ja": ["cosyvoice2", "f5_tts", "melotts", "fish_speech", "mock"],
-        "ko": ["cosyvoice2", "f5_tts", "melotts", "fish_speech", "mock"],
+        "en": ["f5_tts", "chat_tts", "fish_speech", "xtts_v2", "mock"],
+        "es": ["f5_tts", "fish_speech", "xtts_v2", "mock"],
+        "fr": ["f5_tts", "fish_speech", "xtts_v2", "mock"],
+        "zh": ["chat_tts", "f5_tts", "fish_speech", "mock"],
+        "ja": ["f5_tts", "fish_speech", "mock"],
+        "ko": ["f5_tts", "fish_speech", "mock"],
     }
 
-    priorities = language_priority.get(language, ["fish_speech", "f5_tts", "cosyvoice2", "melotts", "mock"])
+    priorities = language_priority.get(language, ["fish_speech", "f5_tts", "chat_tts", "mock"])
 
     for engine_name in priorities:
         engine = get_engine(engine_name)
@@ -107,9 +103,7 @@ __all__ = [
     "MockTTSEngine",
     "F5TTSEngine",
     "FishSpeechEngine",
-    "CosyVoice2Engine",
     "ChatTTSEngine",
-    "MeloTTSEngine",
     "XTTSv2Engine",
     "get_engine",
     "get_available_engines",

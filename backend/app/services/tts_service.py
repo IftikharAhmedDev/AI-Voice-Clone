@@ -53,7 +53,7 @@ async def generate_speech(
         text: Text to convert to speech
         profile_id: Voice profile to use
         language: Target language ('en', 'ur', 'hi')
-        engine_name: Engine to use ('auto', 'f5_tts', 'fish_speech', 'xtts_v2', 'mock')
+        engine_name: Engine to use ('auto', 'f5_tts', 'fish_speech', 'chat_tts', 'xtts_v2', 'mock')
         output_format: Output format ('wav', 'mp3')
 
     Returns:
@@ -146,14 +146,14 @@ async def generate_speech(
 async def get_supported_languages() -> list[dict]:
     """Get all supported languages with their available engines."""
     languages = {
-        "en": {"code": "en", "name": "English", "engines": ["f5_tts", "cosyvoice2", "chat_tts", "fish_speech", "melotts", "xtts_v2", "mock"]},
+        "en": {"code": "en", "name": "English", "engines": ["f5_tts", "chat_tts", "fish_speech", "xtts_v2", "mock"]},
         "ur": {"code": "ur", "name": "Urdu (اردو)", "engines": ["fish_speech", "xtts_v2", "mock"]},
         "hi": {"code": "hi", "name": "Hindi (हिन्दी)", "engines": ["f5_tts", "fish_speech", "xtts_v2", "mock"]},
-        "zh": {"code": "zh", "name": "Chinese (中文)", "engines": ["cosyvoice2", "chat_tts", "f5_tts", "melotts", "fish_speech", "mock"]},
-        "ja": {"code": "ja", "name": "Japanese (日本語)", "engines": ["cosyvoice2", "f5_tts", "melotts", "fish_speech", "mock"]},
-        "ko": {"code": "ko", "name": "Korean (한국어)", "engines": ["cosyvoice2", "f5_tts", "melotts", "fish_speech", "mock"]},
-        "es": {"code": "es", "name": "Spanish (Español)", "engines": ["f5_tts", "melotts", "fish_speech", "xtts_v2", "mock"]},
-        "fr": {"code": "fr", "name": "French (Français)", "engines": ["f5_tts", "melotts", "fish_speech", "xtts_v2", "mock"]},
+        "zh": {"code": "zh", "name": "Chinese (中文)", "engines": ["chat_tts", "f5_tts", "fish_speech", "mock"]},
+        "ja": {"code": "ja", "name": "Japanese (日本語)", "engines": ["f5_tts", "fish_speech", "mock"]},
+        "ko": {"code": "ko", "name": "Korean (한국어)", "engines": ["f5_tts", "fish_speech", "mock"]},
+        "es": {"code": "es", "name": "Spanish (Español)", "engines": ["f5_tts", "fish_speech", "xtts_v2", "mock"]},
+        "fr": {"code": "fr", "name": "French (Français)", "engines": ["f5_tts", "fish_speech", "xtts_v2", "mock"]},
     }
     return list(languages.values())
 
