@@ -3,6 +3,27 @@ import { voiceApi, ttsApi, systemApi } from '../services/api';
 import type { VoiceProfile, TTSGenerateResult, EngineInfo, LanguageInfo } from '../types';
 import './GeneratePage.css';
 
+const LANGUAGE_NAMES: Record<string, string> = {
+  en: 'English',
+  ur: 'Urdu (اردو)',
+  hi: 'Hindi (हिन्दी)',
+  zh: 'Chinese (中文)',
+  ja: 'Japanese (日本語)',
+  ko: 'Korean (한국어)',
+  es: 'Spanish (Español)',
+  fr: 'French (Français)',
+  de: 'German (Deutsch)',
+  ar: 'Arabic (العربية)',
+  pt: 'Portuguese (Português)',
+  ru: 'Russian (Русский)',
+  tr: 'Turkish (Türkçe)',
+  it: 'Italian (Italiano)',
+  nl: 'Dutch (Nederlands)',
+  pl: 'Polish (Polski)',
+  sv: 'Swedish (Svenska)',
+  yue: 'Cantonese (粵語)',
+};
+
 export default function GeneratePage() {
   const [profiles, setProfiles] = useState<VoiceProfile[]>([]);
   const [availableEngines, setAvailableEngines] = useState<EngineInfo[]>([]);
@@ -21,6 +42,29 @@ export default function GeneratePage() {
     systemApi.getModels().then(setAvailableEngines).catch(() => {});
     ttsApi.getLanguages().then(setAvailableLanguages).catch(() => {});
   }, []);
+
+  const selectedEngineObj = availableEngines.find(e => e.name === engine);
+
+  // Compute model-specific supported languages dynamically
+  const filteredLanguages = (() => {
+    if (engine === 'auto' || !selectedEngineObj) {
+      return availableLanguages.map(l => ({ code: l.code, name: l.name }));
+    }
+    return selectedEngineObj.supported_languages.map(code => ({
+      code,
+      name: LANGUAGE_NAMES[code] ?? code.toUpperCase(),
+    }));
+  })();
+
+  const handleEngineChange = (newEngine: string) => {
+    setEngine(newEngine);
+    const engObj = availableEngines.find(e => e.name === newEngine);
+    if (engObj && engObj.supported_languages && engObj.supported_languages.length > 0) {
+      if (!engObj.supported_languages.includes(language) && engObj.supported_languages[0]) {
+        setLanguage(engObj.supported_languages[0]);
+      }
+    }
+  };
 
   const handleGenerate = async () => {
     if (!selectedProfile || !text.trim()) {
@@ -82,10 +126,22 @@ export default function GeneratePage() {
 
           <div className="controls-row">
             <div className="form-row">
+              <label className="form-label">Engine</label>
+              <select value={engine} onChange={e => handleEngineChange(e.target.value)}>
+                <option value="auto">Auto (Recommended)</option>
+                {availableEngines.map(eng => (
+                  <option key={eng.name} value={eng.name}>
+                    {eng.display_name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="form-row">
               <label className="form-label">Language</label>
               <select value={language} onChange={e => setLanguage(e.target.value)}>
-                {availableLanguages.length > 0 ? (
-                  availableLanguages.map(lang => (
+                {filteredLanguages.length > 0 ? (
+                  filteredLanguages.map(lang => (
                     <option key={lang.code} value={lang.code}>
                       {lang.name}
                     </option>
@@ -97,18 +153,6 @@ export default function GeneratePage() {
                     <option value="hi">Hindi (हिन्दी)</option>
                   </>
                 )}
-              </select>
-            </div>
-
-            <div className="form-row">
-              <label className="form-label">Engine</label>
-              <select value={engine} onChange={e => setEngine(e.target.value)}>
-                <option value="auto">Auto (Recommended)</option>
-                {availableEngines.map(eng => (
-                  <option key={eng.name} value={eng.name}>
-                    {eng.display_name}
-                  </option>
-                ))}
               </select>
             </div>
 
@@ -199,4 +243,3 @@ export default function GeneratePage() {
     </div>
   );
 }
-
