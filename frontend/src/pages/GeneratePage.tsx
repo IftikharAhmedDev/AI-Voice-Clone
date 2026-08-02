@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
-import { voiceApi, ttsApi } from '../services/api';
-import type { VoiceProfile, TTSGenerateResult } from '../types';
+import { voiceApi, ttsApi, systemApi } from '../services/api';
+import type { VoiceProfile, TTSGenerateResult, EngineInfo, LanguageInfo } from '../types';
 import './GeneratePage.css';
 
 export default function GeneratePage() {
   const [profiles, setProfiles] = useState<VoiceProfile[]>([]);
+  const [availableEngines, setAvailableEngines] = useState<EngineInfo[]>([]);
+  const [availableLanguages, setAvailableLanguages] = useState<LanguageInfo[]>([]);
   const [selectedProfile, setSelectedProfile] = useState<number | ''>('');
   const [text, setText] = useState('');
   const [language, setLanguage] = useState('en');
@@ -16,6 +18,8 @@ export default function GeneratePage() {
 
   useEffect(() => {
     voiceApi.listProfiles().then(setProfiles).catch(() => {});
+    systemApi.getModels().then(setAvailableEngines).catch(() => {});
+    ttsApi.getLanguages().then(setAvailableLanguages).catch(() => {});
   }, []);
 
   const handleGenerate = async () => {
@@ -48,6 +52,11 @@ export default function GeneratePage() {
     en: 'Type your text here in English...',
     ur: '...یہاں اردو میں ٹائپ کریں',
     hi: 'यहाँ हिंदी में टाइप करें...',
+    zh: '在此输入中文...',
+    ja: 'ここに日本語を入力してください...',
+    ko: '여기에 한국어를 입력하세요...',
+    es: 'Escriba su texto aquí en español...',
+    fr: 'Saisissez votre texte ici en français...',
   };
 
   return (
@@ -75,9 +84,19 @@ export default function GeneratePage() {
             <div className="form-row">
               <label className="form-label">Language</label>
               <select value={language} onChange={e => setLanguage(e.target.value)}>
-                <option value="en">English</option>
-                <option value="ur">Urdu (اردو)</option>
-                <option value="hi">Hindi (हिन्दी)</option>
+                {availableLanguages.length > 0 ? (
+                  availableLanguages.map(lang => (
+                    <option key={lang.code} value={lang.code}>
+                      {lang.name}
+                    </option>
+                  ))
+                ) : (
+                  <>
+                    <option value="en">English</option>
+                    <option value="ur">Urdu (اردو)</option>
+                    <option value="hi">Hindi (हिन्दी)</option>
+                  </>
+                )}
               </select>
             </div>
 
@@ -85,10 +104,11 @@ export default function GeneratePage() {
               <label className="form-label">Engine</label>
               <select value={engine} onChange={e => setEngine(e.target.value)}>
                 <option value="auto">Auto (Recommended)</option>
-                <option value="f5_tts">F5-TTS</option>
-                <option value="fish_speech">Fish Speech</option>
-                <option value="xtts_v2">XTTS v2</option>
-                <option value="mock">Mock (Dev)</option>
+                {availableEngines.map(eng => (
+                  <option key={eng.name} value={eng.name}>
+                    {eng.display_name}
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -179,3 +199,4 @@ export default function GeneratePage() {
     </div>
   );
 }
+
